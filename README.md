@@ -106,6 +106,13 @@ uv run python upscale.py photo.jpg -o photo_4x.png --model anime_6B
 uv run python video_upscale.py input.mp4 -o output.mp4
 uv run python video_upscale.py input.mp4 -o output.mp4 --model animevideo
 
+# Jobs are resumable: work lives in workspace/<name>/ (or --work-dir), not a temp dir.
+# Ctrl+C stops safely; continue later (even after a reboot) with:
+uv run python video_upscale.py --resume workspace/input
+# Move a leftover job (frames/ + upscaled/) into a new work dir and continue it:
+uv run python video_upscale.py input.mp4 -o output.mp4 --work-dir workspace/job-001 --adopt /path/to/esrgan_xxxx
+# Add --clean-work to delete the work dir after a successful encode
+
 # Custom tile size (smaller = less memory, more tiles)
 uv run python upscale.py large.jpg -o out.png --tile-size 256
 

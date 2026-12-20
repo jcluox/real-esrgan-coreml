@@ -2,3 +2,4 @@ weights/*.mlpackage
 weights/*.pth
 weights/*.zip
 __pycache__/
+workspace/

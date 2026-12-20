@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from video_upscale import list_frames
 from upscale import (
     MODEL_CONFIGS,
     PRE_PAD,
@@ -32,7 +33,7 @@ FP16 = True
 
 def run_baseline(model, out_key, frames_dir: Path, output_dir: Path, model_size, scale):
     """Sequential: read PNG -> infer -> save PNG. Returns list of output arrays."""
-    paths = sorted(frames_dir.glob("frame_*.png"))
+    paths = list_frames(frames_dir)
     n = len(paths)
     outputs = []
     output_dir.mkdir(exist_ok=True)
@@ -61,7 +62,7 @@ def run_optimized(frames_dir: Path, output_dir: Path, model_size, scale, model=N
         frames_dir, output_dir,
         MODEL_NAME, COMPUTE_UNIT, FP16,
         model_size, scale, TILE_SIZE, TILE_OVERLAP,
-        model=model, out_key=out_key,
+        model=model, out_key=out_key, collect_outputs=True,
     )
 
 
@@ -107,7 +108,7 @@ def main():
 
     # Warmup
     print("Warmup...")
-    warmup_img = np.array(Image.open(sorted(frames_dir.glob("frame_*.png"))[0]).convert("RGB"), dtype=np.float32) / 255.0
+    warmup_img = np.array(Image.open(list_frames(frames_dir)[0]).convert("RGB"), dtype=np.float32) / 255.0
     _ = upscale_image_coreml(model, out_key, warmup_img, model_size, scale, PRE_PAD, TILE_SIZE, TILE_OVERLAP)
 
     baseline_dir = Path("/tmp/esrgan_video5/baseline_outputs")
@@ -140,7 +141,7 @@ def main():
             print("No baseline outputs found. Run --baseline-only first.")
             sys.exit(1)
         baseline_outputs = []
-        for p in sorted(baseline_dir.glob("frame_*.png")):
+        for p in list_frames(baseline_dir):
             img = Image.open(p).convert("RGB")
             baseline_outputs.append(np.array(img, dtype=np.float32) / 255.0)
         with open(RESULTS_FILE) as f:
