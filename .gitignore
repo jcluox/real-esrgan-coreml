@@ -3,3 +3,5 @@ weights/*.pth
 weights/*.zip
 __pycache__/
 workspace/
+videos/
+.DS_Store
